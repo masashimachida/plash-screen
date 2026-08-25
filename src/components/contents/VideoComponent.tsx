@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import YouTubeVideo from "../YouTubeVideo"
-import DraggableResizableBox, { type Rect } from "../DraggableResizableBox"
+import DraggableResizableBox, { type FullscreenMode, type Rect } from "../DraggableResizableBox"
 import DropdownMenu from "../DropdownMenu"
 import { togglePinPatch, type WindowTypeDef } from "../../hooks/useWindowStorage"
 
@@ -15,6 +15,7 @@ export interface VideoItem {
     height: number
     zIndex: number
     pinned?: boolean
+    fullscreenMode?: FullscreenMode
 }
 
 interface Prop {
@@ -25,6 +26,7 @@ interface Prop {
     onBringToFront: (uuid: string) => void
     onVideoInfoChange: (uuid: string, info: { videoId: string; playListId?: string }) => void
     onTogglePin: (uuid: string) => void
+    onFullscreenModeChange: (uuid: string, mode: FullscreenMode) => void
 }
 
 function extractVideoInfo(input: string): { videoId: string; playListId?: string } {
@@ -45,7 +47,7 @@ function extractVideoInfo(input: string): { videoId: string; playListId?: string
     return { videoId: trimmed }
 }
 
-export default function VideoComponent({ video, onPositionChange, onResize, onDelete, onBringToFront, onVideoInfoChange, onTogglePin }: Prop) {
+export default function VideoComponent({ video, onPositionChange, onResize, onDelete, onBringToFront, onVideoInfoChange, onTogglePin, onFullscreenModeChange }: Prop) {
     const [urlInput, setUrlInput] = useState('')
     const [isEditingUrl, setIsEditingUrl] = useState(false)
 
@@ -81,6 +83,8 @@ export default function VideoComponent({ video, onPositionChange, onResize, onDe
         onTogglePin={() => onTogglePin(video.uuid)}
         bodyClassName="bg-black"
         fullscreenToggle
+        fullscreenMode={video.fullscreenMode}
+        onFullscreenModeChange={mode => onFullscreenModeChange(video.uuid, mode)}
         headerExtra={
             <DropdownMenu>
                 {video.videoId && (
@@ -136,6 +140,7 @@ export const videoWindowType: WindowTypeDef<VideoItem> = {
             onBringToFront={state.handleBringToFront}
             onVideoInfoChange={(uuid, info) => state.updateItem(uuid, info)}
             onTogglePin={uuid => state.updateItem(uuid, togglePinPatch)}
+            onFullscreenModeChange={(uuid, mode) => state.updateItem(uuid, { fullscreenMode: mode })}
         />
     ),
 }

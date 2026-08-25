@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import type { IconType } from "react-icons"
 import { IoSunnyOutline, IoPartlySunnyOutline, IoCloudyOutline, IoRainyOutline, IoSnowOutline, IoThunderstormOutline } from "react-icons/io5"
-import DraggableResizableBox, { type Rect } from "../DraggableResizableBox"
+import DraggableResizableBox, { type FullscreenMode, type Rect } from "../DraggableResizableBox"
 import DropdownMenu from "../DropdownMenu"
 import { togglePinPatch, type WindowTypeDef } from "../../hooks/useWindowStorage"
 
@@ -14,6 +14,7 @@ export interface WeatherItem {
     height: number
     zIndex: number
     pinned?: boolean
+    fullscreenMode?: FullscreenMode
     cityName: string
     latitude?: number
     longitude?: number
@@ -43,6 +44,7 @@ interface Prop {
     onBringToFront: (uuid: string) => void
     onSettingsChange: (uuid: string, patch: Partial<WeatherSettings>) => void
     onTogglePin: (uuid: string) => void
+    onFullscreenModeChange: (uuid: string, mode: FullscreenMode) => void
 }
 
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000
@@ -92,7 +94,7 @@ async function fetchWeather(latitude: number, longitude: number): Promise<Weathe
     }
 }
 
-export default function WeatherComponent({ weather, onPositionChange, onResize, onDelete, onBringToFront, onSettingsChange, onTogglePin }: Prop) {
+export default function WeatherComponent({ weather, onPositionChange, onResize, onDelete, onBringToFront, onSettingsChange, onTogglePin, onFullscreenModeChange }: Prop) {
     const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null)
     const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
     const [cityInput, setCityInput] = useState(weather.cityName)
@@ -161,6 +163,8 @@ export default function WeatherComponent({ weather, onPositionChange, onResize, 
         bodyClassName="bg-sky-900 text-white"
         transparentWhenIdle
         fullscreenToggle
+        fullscreenMode={weather.fullscreenMode}
+        onFullscreenModeChange={mode => onFullscreenModeChange(weather.uuid, mode)}
         headerExtra={
             <DropdownMenu closeOnContentClick={false}>
                 <div className="p-3 space-y-3 w-56 text-slate-800">
@@ -295,6 +299,7 @@ export const weatherWindowType: WindowTypeDef<WeatherItem> = {
             onBringToFront={state.handleBringToFront}
             onSettingsChange={(uuid, patch) => state.updateItem(uuid, patch)}
             onTogglePin={uuid => state.updateItem(uuid, togglePinPatch)}
+            onFullscreenModeChange={(uuid, mode) => state.updateItem(uuid, { fullscreenMode: mode })}
         />
     ),
 }

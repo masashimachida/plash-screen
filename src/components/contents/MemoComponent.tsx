@@ -2,7 +2,7 @@ import { useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import ReactMarkdown from "react-markdown"
 import remarkBreaks from "remark-breaks"
-import DraggableResizableBox, { type Rect } from "../DraggableResizableBox"
+import DraggableResizableBox, { type FullscreenMode, type Rect } from "../DraggableResizableBox"
 import DropdownMenu from "../DropdownMenu"
 import { togglePinPatch, type WindowTypeDef } from "../../hooks/useWindowStorage"
 
@@ -15,6 +15,7 @@ interface Prop {
     onBringToFront: (uuid: string) => void
     onColorChange: (uuid: string, color: MemoColor) => void
     onTogglePin: (uuid: string) => void
+    onFullscreenModeChange: (uuid: string, mode: FullscreenMode) => void
 }
 
 export interface MemoType {
@@ -27,6 +28,7 @@ export interface MemoType {
     zIndex: number
     color: MemoColor
     pinned?: boolean
+    fullscreenMode?: FullscreenMode
 }
 
 export const COLORS = [
@@ -40,7 +42,7 @@ export const COLORS = [
 
 export type MemoColor = typeof COLORS[number]['key']
 
-export default function MemoComponent({ memo, onPositionChange, onResize, onTextChange, onDelete, onBringToFront, onColorChange, onTogglePin }: Prop) {
+export default function MemoComponent({ memo, onPositionChange, onResize, onTextChange, onDelete, onBringToFront, onColorChange, onTogglePin, onFullscreenModeChange }: Prop) {
     const [isEditing, setIsEditing] = useState(false)
     const colorConfig = COLORS.find(c => c.key === memo.color) ?? COLORS[0]
 
@@ -82,6 +84,8 @@ export default function MemoComponent({ memo, onPositionChange, onResize, onText
         headerClassName={colorConfig.toolbar}
         bodyClassName={colorConfig.bg}
         fullscreenToggle
+        fullscreenMode={memo.fullscreenMode}
+        onFullscreenModeChange={mode => onFullscreenModeChange(memo.uuid, mode)}
         headerExtra={
             <DropdownMenu>
                 <div className="flex gap-1.5 px-3 py-2">
@@ -144,6 +148,7 @@ export const memoWindowType: WindowTypeDef<MemoType> = {
             onBringToFront={state.handleBringToFront}
             onColorChange={(uuid, color) => state.updateItem(uuid, { color })}
             onTogglePin={uuid => state.updateItem(uuid, togglePinPatch)}
+            onFullscreenModeChange={(uuid, mode) => state.updateItem(uuid, { fullscreenMode: mode })}
         />
     ),
 }

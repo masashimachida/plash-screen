@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
-import DraggableResizableBox, { type Rect } from "../DraggableResizableBox"
+import DraggableResizableBox, { type FullscreenMode, type Rect } from "../DraggableResizableBox"
 import DropdownMenu from "../DropdownMenu"
 import { togglePinPatch, type WindowTypeDef } from "../../hooks/useWindowStorage"
 
@@ -33,6 +33,7 @@ export interface ClockItem {
     format: string
     font: ClockFontKey
     pinned?: boolean
+    fullscreenMode?: FullscreenMode
 }
 
 type ClockSettings = Pick<ClockItem, 'shape' | 'color' | 'dropShadow' | 'format' | 'font'>
@@ -45,6 +46,7 @@ interface Prop {
     onBringToFront: (uuid: string) => void
     onSettingsChange: (uuid: string, patch: Partial<ClockSettings>) => void
     onTogglePin: (uuid: string) => void
+    onFullscreenModeChange: (uuid: string, mode: FullscreenMode) => void
 }
 
 const HEADER_HEIGHT = 24
@@ -143,7 +145,7 @@ function AnalogClockFace({ now, color, dropShadow }: { now: Date; color: string;
     </div>
 }
 
-export default function ClockComponent({ clock, onPositionChange, onResize, onDelete, onBringToFront, onSettingsChange, onTogglePin }: Prop) {
+export default function ClockComponent({ clock, onPositionChange, onResize, onDelete, onBringToFront, onSettingsChange, onTogglePin, onFullscreenModeChange }: Prop) {
     const [now, setNow] = useState(() => new Date())
     const shape = clock.shape ?? 'digital'
     const color = clock.color ?? '#ffffff'
@@ -180,6 +182,8 @@ export default function ClockComponent({ clock, onPositionChange, onResize, onDe
         bodyClassName="bg-slate-900"
         transparentWhenIdle
         fullscreenToggle
+        fullscreenMode={clock.fullscreenMode}
+        onFullscreenModeChange={mode => onFullscreenModeChange(clock.uuid, mode)}
         headerExtra={
             <DropdownMenu closeOnContentClick={false}>
                 <div className="p-3 space-y-3 w-56 text-slate-800">
@@ -309,6 +313,7 @@ export const clockWindowType: WindowTypeDef<ClockItem> = {
             onBringToFront={state.handleBringToFront}
             onSettingsChange={(uuid, patch) => state.updateItem(uuid, patch)}
             onTogglePin={uuid => state.updateItem(uuid, togglePinPatch)}
+            onFullscreenModeChange={(uuid, mode) => state.updateItem(uuid, { fullscreenMode: mode })}
         />
     ),
 }

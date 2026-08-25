@@ -5,9 +5,12 @@ const MIN_HEIGHT = 60
 const PIN_LAYER_BASE = 1000000000
 const FULLSCREEN_BOOST = 1000000
 const BACKGROUND_LAYER_BASE = -1000000000
-const TOP_HOVER_THRESHOLD = 8
+const HEADER_OFFSET_PX = 40
+const HEADER_HEIGHT_PX = 24
+const TOP_HOVER_THRESHOLD = HEADER_OFFSET_PX + HEADER_HEIGHT_PX
+const FULLSCREEN_HEADER_OFFSET = 'top-10'
 
-type FullscreenMode = 'none' | 'front' | 'back'
+export type FullscreenMode = 'none' | 'front' | 'back'
 
 type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'
 
@@ -29,6 +32,8 @@ interface Prop extends Rect {
     bodyClassName?: string
     headerExtra?: ReactNode
     fullscreenToggle?: boolean
+    fullscreenMode?: FullscreenMode
+    onFullscreenModeChange?: (mode: FullscreenMode) => void
     transparentWhenIdle?: boolean
     children: ReactNode
 }
@@ -65,12 +70,13 @@ export default function DraggableResizableBox({
     bodyClassName = 'bg-slate-100',
     headerExtra,
     fullscreenToggle = false,
+    fullscreenMode = 'none',
+    onFullscreenModeChange,
     transparentWhenIdle = false,
     children,
 }: Prop) {
     const dragOrigin = useRef<DragOrigin | null>(null)
     const resizeOrigin = useRef<ResizeOrigin | null>(null)
-    const [fullscreenMode, setFullscreenMode] = useState<FullscreenMode>('none')
     const [isHoveringTop, setIsHoveringTop] = useState(false)
     const [isActive, setIsActive] = useState(!transparentWhenIdle)
     const rootRef = useRef<HTMLDivElement>(null)
@@ -100,7 +106,8 @@ export default function DraggableResizableBox({
     }
 
     const handleToggleFullscreen = () => {
-        setFullscreenMode(prev => prev === 'none' ? 'front' : prev === 'front' ? 'back' : 'none')
+        const next = fullscreenMode === 'none' ? 'front' : fullscreenMode === 'front' ? 'back' : 'none'
+        onFullscreenModeChange?.(next)
     }
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -175,7 +182,7 @@ export default function DraggableResizableBox({
             : { position: 'absolute', left: x, top: y, width, height, zIndex: effectiveZIndex }}
         onPointerDownCapture={handleActivate}
     >
-        <div className={`h-6 shrink-0 flex items-stretch select-none ${chromeVisible ? headerClassName : ''} ${fullscreenMode === 'back' ? 'absolute top-0 left-0 right-0 z-10' : ''}`}>
+        <div className={`h-6 shrink-0 flex items-stretch select-none ${chromeVisible ? headerClassName : ''} ${isFullscreen ? `absolute ${FULLSCREEN_HEADER_OFFSET} left-0 right-0 z-10` : ''}`}>
             {!isFullscreen && (
                 <div
                     className="flex-1 cursor-grab active:cursor-grabbing touch-none"
