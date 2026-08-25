@@ -10,7 +10,7 @@ interface Prop {
 }
 
 export default function AddButton({ items }: Prop) {
-    return <div className="fixed bottom-6 right-6 z-50">
+    return <div className="fixed bottom-24 right-6 z-50">
         <DropdownMenu
             direction="up"
             trigger="+"
