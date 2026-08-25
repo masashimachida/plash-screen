@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+html {
+    background: transparent;
+}
+
+body {
+    background: transparent;
+}
+

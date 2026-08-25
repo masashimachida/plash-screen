@@ -1,0 +1,35 @@
+{
+  "name": "plash-screen",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "pm2:start": "pm2 start /Users/machida/.local/share/fnm/aliases/default/bin/npm --name plash-screen --interpreter /Users/machida/.local/share/fnm/aliases/default/bin/node --cwd /Users/machida/workspace/plash-screen -- run preview",
+    "pm2:stop": "pm2 stop plash-screen",
+    "pm2:restart": "pm2 restart plash-screen",
+    "pm2:logs": "pm2 logs plash-screen",
+    "deploy": "npm run build && pm2 restart plash-screen"
+  },
+  "dependencies": {
+    "@tailwindcss/typography": "^0.5.20",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-markdown": "^10.1.0",
+    "remark-breaks": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.4",
+    "oxlint": "^1.75.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.0"
+  }
+}
