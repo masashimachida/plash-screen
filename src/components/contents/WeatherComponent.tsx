@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import type { IconType } from "react-icons"
-import { IoSunnyOutline, IoPartlySunnyOutline, IoCloudyOutline, IoRainyOutline, IoSnowOutline, IoThunderstormOutline } from "react-icons/io5"
+import {
+    IoSunnyOutline, IoPartlySunnyOutline, IoCloudyOutline, IoRainyOutline, IoSnowOutline, IoThunderstormOutline,
+    IoArrowUpOutline, IoArrowDownOutline, IoWaterOutline, IoThermometerOutline,
+} from "react-icons/io5"
 import DraggableResizableBox, { type FullscreenMode, type Rect } from "../DraggableResizableBox"
 import DropdownMenu from "../DropdownMenu"
 import { togglePinPatch, type WindowTypeDef } from "../../hooks/useWindowStorage"
+import { COLOR_PRESETS } from "../../colorPresets"
+
+export type WeatherDetailLevel = 'minimal' | 'normal' | 'full'
 
 export interface WeatherItem {
     uuid: string
@@ -18,14 +24,12 @@ export interface WeatherItem {
     cityName: string
     latitude?: number
     longitude?: number
-    showIcon: boolean
-    showCityName: boolean
-    showMinMax: boolean
-    showHumidity: boolean
-    showFeelsLike: boolean
+    color: string
+    dropShadow: boolean
+    detailLevel: WeatherDetailLevel
 }
 
-type WeatherSettings = Pick<WeatherItem, 'cityName' | 'latitude' | 'longitude' | 'showIcon' | 'showCityName' | 'showMinMax' | 'showHumidity' | 'showFeelsLike'>
+type WeatherSettings = Pick<WeatherItem, 'cityName' | 'latitude' | 'longitude' | 'color' | 'dropShadow' | 'detailLevel'>
 
 interface WeatherSnapshot {
     temperature: number
@@ -49,6 +53,12 @@ interface Prop {
 
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000
 const HEADER_HEIGHT = 24
+
+const DETAIL_LEVELS: { key: WeatherDetailLevel; label: string }[] = [
+    { key: 'minimal', label: 'ミニマル' },
+    { key: 'normal', label: 'ノーマル' },
+    { key: 'full', label: 'フル' },
+]
 
 function calcMainFontSize(width: number, height: number): number {
     const availableWidth = Math.max(width - 16, 40)
@@ -132,7 +142,12 @@ export default function WeatherComponent({ weather, onPositionChange, onResize, 
     }
 
     const mainFontSize = calcMainFontSize(weather.width, weather.height - HEADER_HEIGHT)
+    const subFontSize = mainFontSize * 0.4
     const Icon = snapshot ? weatherCodeToIcon(snapshot.weatherCode) : null
+    const color = weather.color ?? '#ffffff'
+    const dropShadow = weather.dropShadow ?? true
+    const detailLevel = weather.detailLevel ?? 'normal'
+    const shadowClass = dropShadow ? 'drop-shadow-lg' : ''
 
     const handleCitySubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -184,46 +199,53 @@ export default function WeatherComponent({ weather, onPositionChange, onResize, 
                         </form>
                     </div>
 
+                    <div>
+                        <div className="text-xs text-slate-500 mb-1">文字色</div>
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                            {COLOR_PRESETS.map(c => (
+                                <button
+                                    key={c}
+                                    type="button"
+                                    aria-label={c}
+                                    className={`w-6 h-6 rounded-full ${color === c ? 'ring-2 ring-offset-1 ring-slate-500' : 'border border-slate-300'}`}
+                                    style={{ backgroundColor: c }}
+                                    onClick={() => handleSettingsChange({ color: c })}
+                                />
+                            ))}
+                        </div>
+                        <input
+                            type="text"
+                            value={color}
+                            onChange={e => handleSettingsChange({ color: e.target.value })}
+                            placeholder="#ffffff"
+                            className="w-full px-2 py-1 text-sm font-mono border border-slate-300 rounded"
+                        />
+                    </div>
+
                     <label className="flex items-center gap-2 text-sm cursor-pointer">
                         <input
                             type="checkbox"
-                            checked={weather.showIcon}
-                            onChange={e => handleSettingsChange({ showIcon: e.target.checked })}
+                            checked={dropShadow}
+                            onChange={e => handleSettingsChange({ dropShadow: e.target.checked })}
                         />
-                        天気アイコン
+                        ドロップシャドウ
                     </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={weather.showCityName}
-                            onChange={e => handleSettingsChange({ showCityName: e.target.checked })}
-                        />
-                        都市名
-                    </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={weather.showMinMax}
-                            onChange={e => handleSettingsChange({ showMinMax: e.target.checked })}
-                        />
-                        最高/最低気温
-                    </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={weather.showHumidity}
-                            onChange={e => handleSettingsChange({ showHumidity: e.target.checked })}
-                        />
-                        湿度
-                    </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={weather.showFeelsLike}
-                            onChange={e => handleSettingsChange({ showFeelsLike: e.target.checked })}
-                        />
-                        体感温度
-                    </label>
+
+                    <div>
+                        <div className="text-xs text-slate-500 mb-1">表示レベル</div>
+                        <div className="flex gap-1.5">
+                            {DETAIL_LEVELS.map(level => (
+                                <button
+                                    key={level.key}
+                                    type="button"
+                                    className={`flex-1 px-2 py-1 rounded border text-sm ${detailLevel === level.key ? 'bg-slate-800 text-white border-slate-800' : 'border-slate-300 hover:bg-slate-100'}`}
+                                    onClick={() => handleSettingsChange({ detailLevel: level.key })}
+                                >
+                                    {level.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
                 <div className="border-t border-slate-200" />
                 <button
@@ -243,23 +265,32 @@ export default function WeatherComponent({ weather, onPositionChange, onResize, 
                 <div className="text-sm text-red-300">取得エラー</div>
             ) : snapshot ? (
                 <>
-                    {weather.showCityName && (
-                        <div className="text-slate-200" style={{ fontSize: mainFontSize * 0.4 }}>{weather.cityName}</div>
-                    )}
                     <div className="flex items-center gap-2">
-                        {weather.showIcon && Icon && <Icon size={mainFontSize} />}
-                        <span className="font-bold tabular-nums" style={{ fontSize: mainFontSize }}>{Math.round(snapshot.temperature)}°C</span>
+                        {Icon && <Icon size={mainFontSize} color={color} className={shadowClass} />}
+                        <span className={`font-bold tabular-nums ${shadowClass}`} style={{ fontSize: mainFontSize, color }}>
+                            {Math.round(snapshot.temperature)}°C
+                        </span>
                     </div>
-                    {weather.showMinMax && (
-                        <div className="text-slate-300" style={{ fontSize: mainFontSize * 0.35 }}>
-                            最高 {Math.round(snapshot.tempMax)}° / 最低 {Math.round(snapshot.tempMin)}°
+                    {(detailLevel === 'normal' || detailLevel === 'full') && (
+                        <div className={`flex items-center gap-2 ${shadowClass}`} style={{ fontSize: subFontSize, color }}>
+                            <span>{weather.cityName}</span>
+                            <span className="flex items-center gap-0.5">
+                                <IoArrowUpOutline size={subFontSize} />{Math.round(snapshot.tempMax)}°
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                                <IoArrowDownOutline size={subFontSize} />{Math.round(snapshot.tempMin)}°
+                            </span>
                         </div>
                     )}
-                    {weather.showHumidity && (
-                        <div className="text-slate-300" style={{ fontSize: mainFontSize * 0.35 }}>湿度 {Math.round(snapshot.humidity)}%</div>
-                    )}
-                    {weather.showFeelsLike && (
-                        <div className="text-slate-300" style={{ fontSize: mainFontSize * 0.35 }}>体感 {Math.round(snapshot.feelsLike)}°</div>
+                    {detailLevel === 'full' && (
+                        <div className={`flex items-center gap-2 ${shadowClass}`} style={{ fontSize: subFontSize, color }}>
+                            <span className="flex items-center gap-0.5">
+                                <IoWaterOutline size={subFontSize} />{Math.round(snapshot.humidity)}%
+                            </span>
+                            <span className="flex items-center gap-0.5">
+                                <IoThermometerOutline size={subFontSize} />{Math.round(snapshot.feelsLike)}°
+                            </span>
+                        </div>
                     )}
                 </>
             ) : (
@@ -283,11 +314,9 @@ export const weatherWindowType: WindowTypeDef<WeatherItem> = {
             height: 160,
             zIndex,
             cityName: '',
-            showIcon: true,
-            showCityName: true,
-            showMinMax: true,
-            showHumidity: false,
-            showFeelsLike: false,
+            color: '#ffffff',
+            dropShadow: true,
+            detailLevel: 'normal',
         }
     },
     render: (weather, state) => (

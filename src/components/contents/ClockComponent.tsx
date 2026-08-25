@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from "uuid"
 import DraggableResizableBox, { type FullscreenMode, type Rect } from "../DraggableResizableBox"
 import DropdownMenu from "../DropdownMenu"
 import { togglePinPatch, type WindowTypeDef } from "../../hooks/useWindowStorage"
+import { COLOR_PRESETS } from "../../colorPresets"
 
 export type ClockShape = 'digital' | 'analog'
 
@@ -14,11 +15,6 @@ export const CLOCK_FONTS = [
 ] as const
 
 export type ClockFontKey = typeof CLOCK_FONTS[number]['key']
-
-const CLOCK_COLOR_PRESETS = [
-    '#ffffff', '#000000', '#ef4444', '#f97316', '#eab308',
-    '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#94a3b8',
-]
 
 export interface ClockItem {
     uuid: string
@@ -210,7 +206,7 @@ export default function ClockComponent({ clock, onPositionChange, onResize, onDe
                     <div>
                         <div className="text-xs text-slate-500 mb-1">文字色</div>
                         <div className="flex flex-wrap gap-1.5 mb-2">
-                            {CLOCK_COLOR_PRESETS.map(c => (
+                            {COLOR_PRESETS.map(c => (
                                 <button
                                     key={c}
                                     type="button"
