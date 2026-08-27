@@ -90,7 +90,7 @@ async function geocodeCity(name: string): Promise<{ latitude: number; longitude:
 }
 
 async function fetchWeather(latitude: number, longitude: number): Promise<WeatherSnapshot | null> {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&models=jma_seamless`
     const res = await fetch(url)
     if (!res.ok) return null
     const data = await res.json()
